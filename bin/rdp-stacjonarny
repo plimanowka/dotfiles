@@ -30,14 +30,15 @@ HOST="${RDP_HOST:-stacjonarny.local}"
 USER_NAME="${RDP_USER:-pawel}"
 KEYCHAIN="${RDP_KEYCHAIN:-stacjonarny-rdp}"   # Keychain item with the password; another box = another item
 
-# --app [name host]: build ~/Applications/<name>.app (Spotlight, Launchpad, Dock) that runs this script.
-#   rdp-stacjonarny --app                          "RDP Stacjonarny", home network (stacjonarny.local)
-#   rdp-stacjonarny --app rdp-ts <tailscale-ip>    same box from anywhere over Tailscale (host kept in the app only)
-#   rdp-stacjonarny --app "RDP Stacjonarny 100%" "" 100   forced 100 % scale (plain monitor at work); "" = default host
-#   RDP_KEYCHAIN=<item> rdp-stacjonarny --app "RDP <box>" <host>   another box with its own Keychain password item
+# --app [name host [scale]]: build ~/Applications/<name>.app (Spotlight, Launchpad, Dock) that runs this script.
+# App names: rdp[-ts]-<box>[-<scale>] — "-ts" when the host is a Tailscale address.
+#   rdp-stacjonarny --app                                        rdp-stacjonarny, home network (stacjonarny.local)
+#   rdp-stacjonarny --app rdp-ts-stacjonarny <tailscale-ip>      same box from anywhere over Tailscale
+#   rdp-stacjonarny --app rdp-ts-stacjonarny-100 <ts-ip> 100     forced 100 % scale (plain monitor at work)
+#   RDP_KEYCHAIN=<item> rdp-stacjonarny --app rdp-<box> <host>   another box with its own Keychain password item
 if [[ "${1:-}" == "--app" ]]; then
     self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-    name="${2:-RDP Stacjonarny}"
+    name="${2:-rdp-stacjonarny}"
     host_env=""; [[ -n "${3:-}" ]] && host_env="RDP_HOST=$3 "
     [[ -n "${4:-}" ]] && host_env="${host_env}RDP_SCALE=$4 "
     [[ -n "${RDP_KEYCHAIN:-}" ]] && host_env="${host_env}RDP_KEYCHAIN=$RDP_KEYCHAIN "
