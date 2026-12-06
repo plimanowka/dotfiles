@@ -71,9 +71,16 @@ args=(/v:"$ADDR" /u:"$USER_NAME" /cert:tofu +dynamic-resolution /size:90% /gfx:A
 # FreeRDP 3 rejects remap entries longer than 10 chars (cmdline.c check_kbd_remap_valid), so no 0x015b=0x001d.
 
 if pass=$(security find-generic-password -a "$USER_NAME" -s "$KEYCHAIN" -w 2>/dev/null); then
-    # Detached: the terminal stays free and closing it does not drop the session.
-    printf '%s\n' "$pass" | nohup sdl-freerdp "${args[@]}" /from-stdin "$@" >>"$LOG" 2>&1 &
-    echo "FreeRDP w tle, log: $LOG"
+    if [[ $how == app ]]; then
+        # From the .app: stay in the foreground. Since macOS 27.2 Local Network privacy attributes FreeRDP to the
+        # applet and drops its LAN connect once the applet has exited (ERRCONNECT_CONNECT_FAILED). `|| true`: a
+        # disconnect is not an AppleScript error dialog. The app stays in the Dock until the RDP window closes.
+        printf '%s\n' "$pass" | sdl-freerdp "${args[@]}" /from-stdin "$@" >>"$LOG" 2>&1 || true
+    else
+        # Detached: the terminal stays free and closing it does not drop the session.
+        printf '%s\n' "$pass" | nohup sdl-freerdp "${args[@]}" /from-stdin "$@" >>"$LOG" 2>&1 &
+        echo "FreeRDP w tle, log: $LOG"
+    fi
 else
     # No stored password: stay in the foreground, FreeRDP asks for it in this terminal.
     echo "brak hasła w Pęku kluczy (security add-generic-password -a $USER_NAME -s $KEYCHAIN -w) — pytam ręcznie" >&2
